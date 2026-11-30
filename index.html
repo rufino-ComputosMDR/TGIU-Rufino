@@ -243,13 +243,13 @@
     <!-- BUSCADOR SUPERIOR INTEGRADO -->
     <div style="display: flex; align-items: center; gap: 8px; position: relative; flex-shrink: 0;">
       <label for="inputBarraBusqueda" style="font-size: 12px; font-weight: bold; color: #ecf0f1; white-space: nowrap;">
-        🔍 Buscar Titular / Padrón:
+        🔍 Buscar Titular / Padrón / Partida:
       </label>
-      <div style="position: relative; width: 220px;">
+      <div style="position: relative; width: 240px;">
         <input 
           type="text" 
           id="inputBarraBusqueda" 
-          placeholder="Ingrese Apellido o Padrón..." 
+          placeholder="Apellido, Padrón o Partida..." 
           autocomplete="off" 
           style="margin:0; background:#2c3e50; color:#fff; border: 1px solid #455a64; padding: 6px 10px; border-radius: 4px; width: 100%;" 
           oninput="ejecutarBusquedaBarra(this.value)" 
@@ -314,7 +314,7 @@
        <!-- ACORDEÓN: FILTRO POR OBRA (CSV) -->
        <div class="grupo-acordeon" id="grupoObras">
         <div class="cabecera-acordeon" onclick="toggleAcordeon('grupoObras')">
-          <span>🚧 Filtrar por Obra (Concepto)</span>
+          <span>🚧 Filtrar por Obras (Concepto)</span>
           <span class="icono-acordeon">►</span>
         </div>
         <div class="cuerpo-acordeon">

@@ -61,6 +61,14 @@ let modoSeleccionMultiple = false;
 let lotesSeleccionadosMultiples = [];
 let modoCapturaImpresion = false;
 
+// Claves posibles para Partida Inmobiliaria
+const CLAVES_PARTIDA = [
+  "PARTIDA", "Partida", "partida",
+  "Partida Inmobiliaria", "PARTIDA INMOBILIARIA",
+  "Partida_Inmobiliaria", "PARTIDA_INMOBILIARIA",
+  "Part. Inmob.", "PartInmob", "NroPartida", "NRO_PARTIDA"
+];
+
 const formatterARS = new Intl.NumberFormat('es-AR', {
   style: 'currency',
   currency: 'ARS',
@@ -919,7 +927,7 @@ function calcularTotalBaldios() {
 }
 
 // ==========================================
-// 11. FILTROS Y BÚSQUEDA INSENSIBLE (TITULAR, PADRÓN Y PARTIDA)
+// 11. FILTROS Y BÚSQUEDA INSENSIBLE (TITULAR, PADRÓN Y PARTIDA INMOBILIARIA)
 // ==========================================
 function filtrarTodo() {
   const inputA = document.getElementById('inputApellido');
@@ -937,7 +945,7 @@ function filtrarTodo() {
   listadoLotesFiltroActual = datosTgi.features.filter(f => {
     const nom = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["Tit. Nombre", "TITULAR", "Titular", "Nombre", "NOMBRE"]));
     const padron = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"]));
-    const partida = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["PARTIDA", "Partida", "partida"]));
+    const partida = normalizarTexto(obtenerDatoGeoJSON(f.properties, CLAVES_PARTIDA));
     return nom.includes(busquedaNorm) || padron.includes(busquedaNorm) || partida.includes(busquedaNorm);
   });
 
@@ -947,7 +955,7 @@ function filtrarTodo() {
     const htmlA = listadoLotesFiltroActual.slice(0, 10).map(f => {
       const n = obtenerDatoGeoJSON(f.properties, ["Tit. Nombre", "TITULAR", "Titular", "Nombre", "NOMBRE"]);
       const p = obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"]);
-      const part = obtenerDatoGeoJSON(f.properties, ["PARTIDA", "Partida", "partida"]);
+      const part = obtenerDatoGeoJSON(f.properties, CLAVES_PARTIDA);
       const d = obtenerDatoGeoJSON(f.properties, ["Ubi. Calle", "UBI. CALLE", "Ubicacion", "UBICACION", "Direccion"]);
 
       const valorSeleccion = (p !== "-" && p !== "") ? p : part;
@@ -993,7 +1001,7 @@ window.seleccionarLotePorPadron = function (padronVal) {
       obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"])
     ).trim();
     const partGeo = String(
-      obtenerDatoGeoJSON(f.properties, ["PARTIDA", "Partida", "partida"])
+      obtenerDatoGeoJSON(f.properties, CLAVES_PARTIDA)
     ).trim();
     return pGeo === claveBuscada || partGeo === claveBuscada;
   });
@@ -1009,7 +1017,7 @@ window.seleccionarLotePorPadron = function (padronVal) {
           obtenerDatoGeoJSON(l.feature.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"])
         ).trim();
         const partLote = String(
-          obtenerDatoGeoJSON(l.feature.properties, ["PARTIDA", "Partida", "partida"])
+          obtenerDatoGeoJSON(l.feature.properties, CLAVES_PARTIDA)
         ).trim();
 
         if (pLote === claveBuscada || partLote === claveBuscada) {
@@ -1061,7 +1069,7 @@ function mostrarFicha(p) {
     `;
   }
 
-  const partida = decodificarTexto(obtenerDatoGeoJSON(p, ["PARTIDA", "Partida", "partida"]));
+  const partida = decodificarTexto(obtenerDatoGeoJSON(p, CLAVES_PARTIDA));
   const padron = decodificarTexto(obtenerDatoGeoJSON(p, ["Padron", "PADRON", "Padronn", "PADRONN", "Contrib", "CONTRIB"]));
   const titular = decodificarTexto(obtenerDatoGeoJSON(p, ["Tit. Nombre", "TITULAR", "Titular", "Tit_Nombre", "Nombre", "NOMBRE"]));
 
@@ -1629,7 +1637,7 @@ window.imprimirLotesSeleccionados = function () {
 };
 
 // ==========================================
-// 16. BÚSQUEDA BARRA SUPERIOR (TITULAR, PADRÓN Y PARTIDA)
+// 16. BÚSQUEDA BARRA SUPERIOR (TITULAR, PADRÓN Y PARTIDA INMOBILIARIA)
 // ==========================================
 function ejecutarBusquedaBarra(texto) {
   const sugBarra = document.getElementById('listaSugerenciasBarra');
@@ -1649,7 +1657,7 @@ function ejecutarBusquedaBarra(texto) {
     if (!f || !f.properties) return false;
     const titular = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["Tit. Nombre", "TITULAR", "Titular", "Nombre", "NOMBRE"]));
     const padron = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"]));
-    const partida = normalizarTexto(obtenerDatoGeoJSON(f.properties, ["PARTIDA", "Partida", "partida"]));
+    const partida = normalizarTexto(obtenerDatoGeoJSON(f.properties, CLAVES_PARTIDA));
     return titular.includes(busqueda) || padron.includes(busqueda) || partida.includes(busqueda);
   }).slice(0, 15);
 
@@ -1662,8 +1670,8 @@ function ejecutarBusquedaBarra(texto) {
   let html = '';
   coincidentes.forEach(f => {
     const titularOriginal = obtenerDatoGeoJSON(f.properties, ["Tit. Nombre", "TITULAR", "Titular", "Nombre", "NOMBRE"]);
-    const padronOriginal = String(obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"]));
-    const partidaOriginal = String(obtenerDatoGeoJSON(f.properties, ["PARTIDA", "Partida", "partida"]));
+    const padronOriginal = String(obtenerDatoGeoJSON(f.properties, ["Padron", "Padronn", "PADRON", "PADRONN", "Contrib", "CONTRIB"])).trim();
+    const partidaOriginal = String(obtenerDatoGeoJSON(f.properties, CLAVES_PARTIDA)).trim();
 
     const titularResaltado = resaltarCoincidencia(titularOriginal, texto.trim());
     const padronResaltado = resaltarCoincidencia(padronOriginal, texto.trim());
@@ -2243,7 +2251,7 @@ window.descargarExcelSeleccionados = function () {
 
     return {
       "Padrón": obtenerDatoGeoJSON(p, ["Padron", "PADRON", "Padronn", "PADRONN", "Contrib", "CONTRIB"]),
-      "Partida": obtenerDatoGeoJSON(p, ["PARTIDA", "Partida", "partida"]),
+      "Partida": obtenerDatoGeoJSON(p, CLAVES_PARTIDA),
       "Titular": obtenerDatoGeoJSON(p, ["Tit. Nombre", "TITULAR", "Titular", "Nombre", "NOMBRE"]),
       "DNI": obtenerDatoGeoJSON(p, ["Tit. Doc. Número", "Tit. Doc. Numero", "Tit. Doc.", "TIT. DOC.", "DNI", "dni", "Dni"]),
       "Ubicación": obtenerDatoGeoJSON(p, ["Ubi. Calle", "UBI. CALLE", "Ubicacion", "UBICACION", "Direccion"]),
