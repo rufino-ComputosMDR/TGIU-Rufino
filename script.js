@@ -2278,7 +2278,7 @@ window.descargarExcelSeleccionados = function () {
 };
 
 // ==========================================
-// 22. IMPRESIÓN DE FICHA (SISTEMA DE CAPTURA CON ENCUADRE PRECISO)
+// 22. IMPRESIÓN DE FICHA (CAPTURA CON ENCUADRE ACTUAL Y LOTE EN FUCSIA)
 // ==========================================
 function obtenerCanvasMapaDataURL(mapElement) {
   return new Promise((resolve) => {
@@ -2355,63 +2355,7 @@ window.descargarFichaPDF = function () {
   const logoImg = document.querySelector('.logo-header');
   const logoSrc = logoImg ? logoImg.src : new URL('logo.png', window.location.href).href;
 
-  const centroOriginal = map.getCenter();
-  const zoomOriginal = map.getZoom();
-
-  let capaLoteTarget = null;
-  let limitesManzana = null;
-
-  if (capaTgi) {
-    let targetProps = null;
-
-    capaTgi.eachLayer(layer => {
-      if (layer.feature && layer.feature.properties) {
-        const p = layer.feature.properties;
-        const padronL = String(obtenerDatoGeoJSON(p, ["Padron", "PADRON", "Padronn", "PADRONN", "Contrib", "CONTRIB"])).trim();
-
-        if (padronL === padronBuscado) {
-          capaLoteTarget = layer;
-          targetProps = p;
-        }
-      }
-    });
-
-    if (targetProps) {
-      const secTarget = String(obtenerDatoGeoJSON(targetProps, ["Parcela", "PARCELA", "Seccion", "SECCION"])).trim();
-      const mzaTarget = String(obtenerDatoGeoJSON(targetProps, ["Manzana", "MANZANA", "Mza", "MZA"])).trim();
-
-      if (mzaTarget !== "-" && mzaTarget !== "") {
-        capaTgi.eachLayer(layer => {
-          if (layer.feature && layer.feature.properties) {
-            const p = layer.feature.properties;
-            const secL = String(obtenerDatoGeoJSON(p, ["Parcela", "PARCELA", "Seccion", "SECCION"])).trim();
-            const mzaL = String(obtenerDatoGeoJSON(p, ["Manzana", "MANZANA", "Mza", "MZA"])).trim();
-
-            const coincideSeccion = (secTarget === "-" || secTarget === "" || secL === secTarget);
-            const coincideManzana = (mzaL === mzaTarget);
-
-            if (coincideSeccion && coincideManzana && layer.getBounds && layer.getBounds().isValid()) {
-              if (!limitesManzana) {
-                limitesManzana = L.latLngBounds(layer.getBounds());
-              } else {
-                limitesManzana.extend(layer.getBounds());
-              }
-            }
-          }
-        });
-      }
-    }
-  }
-
-  const esManzanaRazonable = limitesManzana && limitesManzana.isValid() && 
-    (limitesManzana.getNorthEast().distanceTo(limitesManzana.getSouthWest()) < 800);
-
-  if (esManzanaRazonable) {
-    map.fitBounds(limitesManzana, { padding: [35, 35], animate: false });
-  } else if (capaLoteTarget && capaLoteTarget.getBounds && capaLoteTarget.getBounds().isValid()) {
-    map.fitBounds(capaLoteTarget.getBounds().pad(2.5), { animate: false });
-  }
-
+  // Pintar SOLO el lote seleccionado en fucsia con borde negro, conservando el zoom y encuadre actual
   if (capaTgi) {
     capaTgi.eachLayer(layer => {
       const p = layer.feature ? layer.feature.properties : {};
@@ -2428,9 +2372,9 @@ window.descargarFichaPDF = function () {
       } else {
         layer.setStyle({
           color: '#64748b',
-          fillColor: '#cbd5e1',
-          weight: 0.8,
-          fillOpacity: 0.25
+          fillColor: 'transparent',
+          weight: 0.6,
+          fillOpacity: 0
         });
       }
     });
@@ -2438,8 +2382,8 @@ window.descargarFichaPDF = function () {
 
   const mapElement = document.getElementById('map');
 
+  // Restaurar los colores normales del mapa en pantalla luego de capturar
   const restaurarEstadoMapa = () => {
-    map.setView(centroOriginal, zoomOriginal, { animate: false });
     limpiarResalteLote();
     if (capaTgi) {
       capaTgi.eachLayer(l => {
@@ -2463,7 +2407,7 @@ window.descargarFichaPDF = function () {
     const imgData = await obtenerCanvasMapaDataURL(mapElement);
     restaurarEstadoMapa();
     abrirVentanaImpresionFicha(htmlFichaParaImprimir, imgData, padronBuscado, logoSrc);
-  }, 500);
+  }, 300);
 };
 
 function abrirVentanaImpresionFicha(htmlFicha, imgMapa, padron, logoSrc) {
@@ -2520,7 +2464,7 @@ function abrirVentanaImpresionFicha(htmlFicha, imgMapa, padron, logoSrc) {
 
         ${imgMapa ? `
           <div class="plano-box">
-            <h3>Plano Catastral de Ubicación de la Manzana</h3>
+            <h3>Plano Catastral de Ubicación</h3>
             <img src="${imgMapa}" class="img-plano" />
           </div>
         ` : ''}
