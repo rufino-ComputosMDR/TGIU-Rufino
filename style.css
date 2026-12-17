@@ -190,6 +190,45 @@
     border-color: #adb5bd;
   }
   
+  /* ACCESOS DIRECTOS A OTROS SISTEMAS */
+  .seccion-accesos-sistemas {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #dcdfe6;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .titulo-accesos-sistemas {
+    font-size: 11px;
+    font-weight: 700;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  
+  .btn-acceso-sistema {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background-color: #f8f9fa;
+    color: #2c3e50;
+    border: 1px solid #ced4da;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  
+  .btn-acceso-sistema:hover {
+    background-color: #eaf2f8;
+    border-color: #2980b9;
+    color: #1a252f;
+  }
+  
   /* ==========================================
      ACORDEONES
      ========================================== */

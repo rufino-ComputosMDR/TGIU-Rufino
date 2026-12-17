@@ -508,9 +508,6 @@ function limpiarResalteLote() {
   loteResaltadoActual = null;
 }
 
-// ==========================================
-// BÚSQUEDA DE PARCELAS COINCIDENTES POR GEOMETRÍA/COORDENADAS
-// ==========================================
 function obtenerTgisDeLote(featureActual) {
   if (!datosTgi || !datosTgi.features) return [featureActual];
 
@@ -629,7 +626,6 @@ function dibujarMapa(features) {
   actualizarEtiquetasPadron();
 }
 
-// Clic en área vacía del mapa desmarca el lote seleccionado y cierra la ficha
 map.on('click', function () {
   if (!modoSeleccionMultiple) {
     cerrarFicha();
@@ -1344,6 +1340,54 @@ function generarEstadisticaCalle(features, nombre) {
   });
 }
 
+function renderizarGraficoObraSeleccionada(filasObra) {
+  let verde = 0, amarillo = 0, rojo = 0;
+
+  filasObra.forEach(item => {
+    const ctas = parseInt(item["Ctas Deuda"] || item["ctas deuda"] || item.CtasDeuda || item.Ctas_Deuda || 0) || 0;
+    if (ctas === 0) verde++;
+    else if (ctas >= 1 && ctas <= 3) amarillo++;
+    else rojo++;
+  });
+
+  if (miGraficoO) {
+    miGraficoO.destroy();
+    miGraficoO = null;
+  }
+
+  const canvasObra = document.getElementById('graficoObraSeleccionada');
+  if (!canvasObra) return;
+
+  miGraficoO = new Chart(canvasObra, {
+    type: 'doughnut',
+    data: {
+      labels: ['Al Día', '1-3 Ctas', '≥4 Ctas'],
+      datasets: [{
+        data: [verde, amarillo, rojo],
+        backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+        borderColor: '#ffffff',
+        borderWidth: 1.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '62%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { boxWidth: 10, padding: 8, font: { size: 10, weight: 'bold' } }
+        },
+        datalabels: {
+          color: '#ffffff',
+          font: { weight: 'bold', size: 10 },
+          formatter: (v) => v > 0 ? v : ''
+        }
+      }
+    }
+  });
+}
+
 // ==========================================
 // 15. GENERADOR DE REPORTES PDF Y PLANO HORIZONTAL
 // ==========================================
@@ -1704,7 +1748,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// Tecla ESC para cerrar ficha flotante y desmarcar
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') {
     cerrarFicha();
@@ -1855,7 +1898,6 @@ async function cargarObrasCSV() {
     }
 
     const arrayBuffer = await response.arrayBuffer();
-    // raw: true evita que SheetJS invierta automáticamente día y mes (MM/DD vs DD/MM)
     const workbook = XLSX.read(arrayBuffer, { type: 'array', raw: true });
     const firstSheetName = workbook.SheetNames[0];
     const sheet = workbook.Sheets[firstSheetName];
@@ -1863,8 +1905,6 @@ async function cargarObrasCSV() {
     const celdaAF2 = sheet['AF2'];
     if (celdaAF2 && celdaAF2.v !== undefined && celdaAF2.v !== null && String(celdaAF2.v).trim() !== "") {
       const valorTexto = String(celdaAF2.v).trim();
-      
-      // Si viene como texto con barras o guiones (ej: 13/11/2026 o 13-11-26), respetar DD/MM/AAAA
       const partes = valorTexto.split(/[\/\-]/);
       if (partes.length === 3) {
         const dia = partes[0].padStart(2, '0');
@@ -1963,6 +2003,7 @@ function filtrarYMostrarObraEnMapa(conceptoSeleccionado) {
   if (montoLabel) montoLabel.innerText = formatearMoneda(deudaTotalObra);
   if (infoPanel) infoPanel.style.display = 'block';
 
+  renderizarGraficoObraSeleccionada(filasObra);
   destacarLotesAfectadosEnMapa();
 }
 
@@ -2021,7 +2062,6 @@ function destacarLotesAfectadosEnMapa() {
 // ==========================================
 // 20. INFORME DETALLADO Y GRÁFICO SEMÁFORO DE OBRAS
 // ==========================================
-
 function obtenerFilasObraActuales() {
   if (!nombreObraSeleccionada) {
     return obrasCargadasExcel;
@@ -2032,7 +2072,6 @@ function obtenerFilasObraActuales() {
   });
 }
 
-// A. INFORME DETALLADO EN TABLA
 window.abrirInformeObrasModal = function() {
   const modal = document.getElementById('modalInformeObras');
   const subtitulo = document.getElementById('subtituloObraInforme');
@@ -2145,7 +2184,6 @@ window.imprimirInformeObras = function() {
   }, 500);
 };
 
-// B. GRÁFICO SEMÁFORO COMPACTO Y ELEGANTE
 window.abrirGraficoEstadoDeudaSemaforoModal = function() {
   const modal = document.getElementById('modalSemaforoObras');
   const subtitulo = document.getElementById('subtituloSemaforo');
@@ -2343,7 +2381,6 @@ window.descargarFichaPDF = function () {
     return alert("No se pudo identificar el padrón activo.");
   }
 
-  // Clonar el contenido de la ficha y quitar el bloque de deuda solo para la impresión
   const clonFicha = contenidoFicha.cloneNode(true);
   const bloqueDeuda = clonFicha.querySelector('.bloque-deuda');
   if (bloqueDeuda) {
@@ -2351,11 +2388,9 @@ window.descargarFichaPDF = function () {
   }
   const htmlFichaParaImprimir = clonFicha.innerHTML;
 
-  // Obtener ruta absoluta del logo para evitar que falle en la ventana nueva
   const logoImg = document.querySelector('.logo-header');
   const logoSrc = logoImg ? logoImg.src : new URL('logo.png', window.location.href).href;
 
-  // Pintar SOLO el lote seleccionado en fucsia con borde negro, conservando el zoom y encuadre actual
   if (capaTgi) {
     capaTgi.eachLayer(layer => {
       const p = layer.feature ? layer.feature.properties : {};
@@ -2382,7 +2417,6 @@ window.descargarFichaPDF = function () {
 
   const mapElement = document.getElementById('map');
 
-  // Restaurar los colores normales del mapa en pantalla luego de capturar
   const restaurarEstadoMapa = () => {
     limpiarResalteLote();
     if (capaTgi) {

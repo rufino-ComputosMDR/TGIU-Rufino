@@ -246,13 +246,13 @@
         🔍 Buscar Titular / Padrón / Partida:
       </label>
       <div style="position: relative; width: 240px;">
-        <input 
-          type="text" 
-          id="inputBarraBusqueda" 
-          placeholder="Apellido, Padrón o Partida..." 
-          autocomplete="off" 
-          style="margin:0; background:#2c3e50; color:#fff; border: 1px solid #455a64; padding: 6px 10px; border-radius: 4px; width: 100%;" 
-          oninput="ejecutarBusquedaBarra(this.value)" 
+        <input
+          type="text"
+          id="inputBarraBusqueda"
+          placeholder="Apellido, Padrón o Partida..."
+          autocomplete="off"
+          style="margin:0; background:#2c3e50; color:#fff; border: 1px solid #455a64; padding: 6px 10px; border-radius: 4px; width: 100%;"
+          oninput="ejecutarBusquedaBarra(this.value)"
         />
         <div id="listaSugerenciasBarra" class="lista-sugerencias"></div>
       </div>
@@ -280,7 +280,7 @@
       <div class="header-panel">
         <h2>Herramientas y Filtros</h2>
       </div>
-      
+
       <div class="contenido-panel">
         <!-- BOTONES PRINCIPALES DE ACCIÓN -->
         <div class="barra-herramientas">
@@ -311,43 +311,57 @@
           </p>
         </div>
 
-       <!-- ACORDEÓN: FILTRO POR OBRA (CSV) -->
-       <div class="grupo-acordeon" id="grupoObras">
-        <div class="cabecera-acordeon" onclick="toggleAcordeon('grupoObras')">
-          <span>🚧 Filtrar por Obras (Concepto)</span>
-          <span class="icono-acordeon">►</span>
-        </div>
-        <div class="cuerpo-acordeon">
-          <label style="font-size: 11px; font-weight: bold; color: #2c3e50;">Seleccionar Obra:</label>
-          <select id="selectObraConcepto" style="margin-top: 5px; width: 100%;" onchange="filtrarYMostrarObraEnMapa(this.value)">
-            <option value="">🚧 Cargando obras...</option>
-          </select>
+        <!-- ACORDEÓN: FILTRO POR OBRA (CSV) -->
+        <div class="grupo-acordeon" id="grupoObras">
+          <div class="cabecera-acordeon" onclick="toggleAcordeon('grupoObras')">
+            <span>🚧 Filtrar por Obras (Concepto)</span>
+            <span class="icono-acordeon">►</span>
+          </div>
+          <div class="cuerpo-acordeon">
+            <label style="font-size: 11px; font-weight: bold; color: #2c3e50;">Seleccionar Obra:</label>
+            <select id="selectObraConcepto" style="margin-top: 5px; width: 100%;" onchange="filtrarYMostrarObraEnMapa(this.value)">
+              <option value="">🚧 Cargando obras...</option>
+            </select>
 
-          <!-- Resumen de lotes y deuda de la obra seleccionada -->
-          <div id="infoObraSeleccionada" style="margin-top: 10px; font-size: 11px; color: #2c3e50; display: none; background: #ebf5fb; padding: 10px; border-radius: 6px; border: 1px solid #aed6f1;">
-            <p style="margin-bottom: 4px;">📍 Lotes afectados: <strong id="cantLotesObra">0</strong></p>
-            <p style="margin-bottom: 4px;">💰 Total Deuda de la Obra: <strong id="montoDeudaObra" style="color: #c0392b;">$0</strong></p>
-            <p style="margin-bottom: 8px; color: #2563eb; font-weight: bold; background: #dbeafe; padding: 3px 6px; border-radius: 4px; display: inline-block;">
-              📅 Deudas a la Fecha: <span id="fechaDeudaAF2Panel">-</span>
-            </p>
-            
-            <!-- BOTONES DE INFORME Y GRÁFICO TIPO SEMÁFORO -->
-            <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; border-top: 1px dashed #aed6f1; padding-top: 8px;">
-              <button class="btn-accion" style="background:#27ae60; font-size:11px; padding:7px;" onclick="abrirInformeObrasModal()">
-                📋 Ver Informe Detallado de Obras
-              </button>
-              <button class="btn-accion" style="background:#e67e22; font-size:11px; padding:7px;" onclick="abrirGraficoEstadoDeudaSemaforoModal()">
-                🚦 Gráfico Semáforo Estado de Deuda
-              </button>
+            <!-- Resumen de lotes y deuda de la obra seleccionada -->
+            <div id="infoObraSeleccionada" style="margin-top: 10px; font-size: 11px; color: #2c3e50; display: none; background: #ebf5fb; padding: 10px; border-radius: 6px; border: 1px solid #aed6f1;">
+              <p style="margin-bottom: 4px;">📍 Lotes afectados: <strong id="cantLotesObra">0</strong></p>
+              <p style="margin-bottom: 4px;">💰 Total Deuda de la Obra: <strong id="montoDeudaObra" style="color: #c0392b;">$0</strong></p>
+              <p style="margin-bottom: 8px; color: #2563eb; font-weight: bold; background: #dbeafe; padding: 3px 6px; border-radius: 4px; display: inline-block;">
+                📅 Deudas a la Fecha: <span id="fechaDeudaAF2Panel">-</span>
+              </p>
+
+              <!-- BOTONES DE INFORME Y GRÁFICO TIPO SEMÁFORO -->
+              <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px; border-top: 1px dashed #aed6f1; padding-top: 8px;">
+                <button class="btn-accion" style="background:#27ae60; font-size:11px; padding:7px;" onclick="abrirInformeObrasModal()">
+                  📋 Ver Informe Detallado de Obras
+                </button>
+                <button class="btn-accion" style="background:#e67e22; font-size:11px; padding:7px;" onclick="abrirGraficoEstadoDeudaSemaforoModal()">
+                  🚦 Gráfico Semáforo Estado de Deuda
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
         <!-- BOTÓN DE IMPRESIÓN MUNICIPAL -->
         <button class="btn-accion" style="background:#2980b9; margin-top: 10px;" onclick="imprimirLotesMunicipales()">
           🏛️ Imprimir Terrenos Muni
         </button>
+
+        <!-- ACCESOS DIRECTOS A OTROS SISTEMAS -->
+        <div id="seccionAccesosSistemas" class="seccion-accesos-sistemas">
+          <div class="titulo-accesos-sistemas">🔗 Otros Sistemas</div>
+
+          <a href="https://rufino-computosmdr.github.io/Medidores-Rufino/" target="_blank" rel="noopener noreferrer" class="btn-acceso-sistema">
+            ⚡ Monitoreo Eléctrico
+          </a>
+
+          <a href="https://rufino-computosmdr.github.io/Parcelas-Rurales/" target="_blank" rel="noopener noreferrer" class="btn-acceso-sistema">
+            🌾 Sistema Rural
+          </a>
+         
+        </div>
 
       </div>
     </div>
@@ -500,7 +514,7 @@
     <div class="modal-pdf-contenido" style="max-width: 900px; height: 85vh;">
       <div class="modal-pdf-header">
         <h3 style="display:flex; align-items:center; gap:8px;">
-          <img src="logo.png" style="height:24px; filter: brightness(0) invert(1);" alt="Logo" onerror="this.style.display='none'"/> 
+          <img src="logo.png" style="height:24px; filter: brightness(0) invert(1);" alt="Logo" onerror="this.style.display='none'"/>
           📖 Manual de Funciones y Botones
         </h3>
         <div class="modal-pdf-acciones">
@@ -612,7 +626,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  
+
   <script src="script.js"></script>
 </body>
 </html>
